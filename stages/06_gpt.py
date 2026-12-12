@@ -4,7 +4,7 @@ from torch.nn import functional as F
 
 # ---------------- settings ----------------
 # SMALL: runs on a laptop in a few minutes.  BIG: needs a GPU (Colab).
-PRESET = 'small'
+PRESET = 'big'  # 'small' or 'big'
 if PRESET == 'small':
     batch_size, block_size = 32, 32
     n_embd, n_head, n_layer = 64, 4, 4
