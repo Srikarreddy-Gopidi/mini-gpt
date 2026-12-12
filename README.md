@@ -13,6 +13,8 @@ The code grows in stages. Each stage is one file in `stages/`, and the final mod
 | 5 | `stages/05_block.py` | Multi-head attention, feed-forward, residuals, layer norm |
 | 6 | `gpt.py` | Full model, training loop, text generation |
 
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the model and data-flow diagram.
+
 ## Setup
 
 ```bash
