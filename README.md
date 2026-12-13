@@ -65,6 +65,10 @@ You know not, make all wailing;
 
 The model learns speaker labels, line structure and many real words. It does not produce meaningful sentences, which is expected for a model this small.
 
+## License
+
+MIT. See [LICENSE](./LICENSE).
+
 ## Credits
 
 Based on Andrej Karpathy's "Let's build GPT" lecture and the Tiny Shakespeare dataset from his [char-rnn](https://github.com/karpathy/char-rnn) repository.
