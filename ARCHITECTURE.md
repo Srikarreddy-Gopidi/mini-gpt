@@ -1,3 +1,7 @@
+# Architecture
+
+The model is a decoder-only Transformer (GPT) over characters. The diagram below shows the training data flow, the model, the loss and the text-generation loop. Sizes shown in the preset box are for the `small` preset in `stages/06_gpt.py`.
+
 ```mermaid
 flowchart TD
     subgraph Data[Data and Training]
@@ -15,9 +19,9 @@ flowchart TD
 
         ADD --> LN1A[Block 1..n_layer]
         LN1A --> B2[LayerNorm 1]
-        B2 --> MHA[Multi-head causal self-attention]
+        B2 --> MHAQ
 
-        subgraph MHA[Multi-head attention]
+        subgraph MHA[Multi-head causal self-attention]
             MHAQ[K, Q, V projections]
             MHAQ --> SCALE[Scaled dot-product QK^T / sqrt head_size]
             SCALE --> MASK[Causal lower-triangle mask]
@@ -31,7 +35,7 @@ flowchart TD
         LN1A --> ARES[Residual add]
         OPROJ --> ARES
         ARES --> LN2A[LayerNorm 2]
-        LN2A --> FFN[Feed-forward network]
+        LN2A --> F1
 
         subgraph FFN[Feed-forward network]
             F1[Linear n_embd -> 4n_embd]
@@ -50,7 +54,7 @@ flowchart TD
     end
 
     LOGITS --> CE[Cross-entropy loss]
-    SPLIT --> CE
+    BATCH -- targets y --> CE
     CE --> OPT[AdamW + backpropagation]
     OPT --> UPD[Update model parameters]
 
@@ -58,9 +62,17 @@ flowchart TD
     SAMPLE --> SOFTGEN[Softmax over vocabulary]
     SOFTGEN --> MULTI[Multinomial sampling]
     MULTI --> NEXTTOK[Append sampled token]
-    NEXTTOK --> IDX
+    NEXTTOK --> CROP[Keep last block_size tokens]
+    CROP --> IDX
 
     subgraph Shapes[Default small preset]
         CFG[batch_size=32<br/>block_size=32<br/>n_embd=64<br/>n_head=4<br/>n_layer=4<br/>head_size=16]
     end
 ```
+
+## Notes
+
+- **Residual paths:** each block adds the attention output and the feed-forward output back to its input, so shapes stay `[B, T, n_embd]` throughout.
+- **LayerNorm is applied before** attention and before the feed-forward layer (pre-norm), plus one final LayerNorm before the output layer.
+- **Generation** crops the running text to the last `block_size` tokens, because the position embedding table has exactly `block_size` rows.
+- **Loss** compares the logits at every position with the target `y`, which is the input shifted by one character.
