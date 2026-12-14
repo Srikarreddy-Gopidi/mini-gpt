@@ -132,13 +132,25 @@ class GPT(nn.Module):
         return logits, loss
 
     @torch.no_grad()
-    def generate(self, idx, max_new_tokens, temp=1.0):
-        print(temp)
-        
+    def generate(self, idx, max_new_tokens, temp, top_k=None, top_p=None):
+        print(temp, top_k, top_p)
+
         for _ in range(max_new_tokens):
             idx_cond = idx[:, -block_size:]
             logits, _ = self(idx_cond)
-            logits = logits[:, -1, :] / temp
+            logits = logits[:, -1, :] / temp                         # scale by temperature
+            if top_k is not None:                                    # 2. top-k
+                v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                logits[logits < v[:, [-1]]] = -float('Inf')
+
+            if top_p is not None:                                    # 3. top-p
+                sorted_logits, sorted_idx = torch.sort(logits, descending=True)
+                sorted_probs = F.softmax(sorted_logits, dim=-1)
+                cum_probs = torch.cumsum(sorted_probs, dim=-1)
+                remove = (cum_probs - sorted_probs) > top_p          # mass BEFORE this token already ≥ p
+                sorted_logits[remove] = float('-inf')
+                logits = torch.full_like(logits, float('-inf')).scatter(-1, sorted_idx, sorted_logits)
+
             probs = F.softmax(logits, dim=-1)
             idx_next = torch.multinomial(probs, num_samples=1)
             idx = torch.cat((idx, idx_next), dim=1)
@@ -179,4 +191,4 @@ if __name__ == '__main__':
         optimizer.step()
 
     start = torch.zeros((1, 1), dtype=torch.long, device=device)
-    print(decode(model.generate(start, 500)[0].tolist()))
+    print(decode(model.generate(start, 500, temp=1.0)[0].tolist()))
