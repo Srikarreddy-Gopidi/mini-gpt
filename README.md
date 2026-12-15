@@ -67,7 +67,7 @@ Sir, well, what thou wilt be thyself?
 
 DUKE VINCENTIO:
 You know not, make all wailing;
-```
+
 
 The model learns speaker labels, line structure and many real words. It does not produce meaningful sentences, which is expected for a model this small.
 
