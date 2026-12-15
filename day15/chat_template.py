@@ -34,13 +34,12 @@ print("\n--- what the chat template produced ---")
 print(text)
 ask("Qwen/Qwen2.5-0.5B-Instruct", text, "D: Qwen instruct, with chat template")
 
-# # 1. The markers are single special tokens, not split by BPE
-# print(tok("<|im_start|>").input_ids)        # one ID, not 6+ pieces
-# print(tok("<|im_end|>").input_ids)
+# 1. The markers are single special tokens, not split by BPE
+print(tok("<|im_start|>").input_ids)        # one ID, not 6+ pieces
+print(tok("<|im_end|>").input_ids)
 
-# # 2. Where the template comes from: a small Jinja program stored in tokenizer_config.json
-# print(tok.chat_template)
+# 2. Where the template comes from: a small Jinja program stored in tokenizer_config.json
+print(tok.chat_template)
 
-# # 3. What happens with no system message?
-# print(tok.apply_chat_template([{"role": "user", "content": "Hi"}],
-#                               tokenize=False, add_generation_prompt=True))
+# 3. What happens with no system message?
+print(tok.apply_chat_template([{"role": "user", "content": "Hi"}], tokenize=False, add_generation_prompt=True))
