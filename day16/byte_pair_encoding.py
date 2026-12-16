@@ -1,12 +1,3 @@
-# text = "hello नमस्ते 👋"
-
-# print("code points:", [ord(c) for c in text])
-
-# tokens = list(text.encode("utf-8"))
-# print("bytes:      ", tokens)
-
-# print("characters:", len(text), "  bytes:", len(tokens))
-
 def get_stats(ids):
     """Count every adjacent pair in a list of ids.
     Example: [1, 2, 3, 1, 2] -> {(1, 2): 2, (2, 3): 1, (3, 1): 1}
@@ -17,13 +8,6 @@ def get_stats(ids):
         counts[pair] = counts.get(pair, 0) + 1
     return counts
 
-
-# test on the example from the table
-# ids = list("aaabdaaabac".encode("utf-8"))
-# print(ids)
-# stats = get_stats(ids)
-# print(stats)
-# print("most frequent pair:", max(stats, key=stats.get))
 
 def merge(ids, pair, idx):
     """Replace every occurrence of `pair` in `ids` with the new token `idx`.
@@ -90,6 +74,37 @@ for (p0, p1), idx in list(merges.items())[-10:]:
 print(f"\nbytes: {len(tokens):,}   tokens after BPE: {len(ids):,}   "
       f"compression: {len(tokens) / len(ids):.2f}x")
 
+print("\n--- decode ---")
+print(decode(ids[:40]))                     # the first 40 tokens of Shakespeare
+print("round trip OK:", decode(ids) == text)
+print("single byte 224:", decode([224]))
+
+print("\n--- encode ---")
+for s in ["hello world", "First Citizen:", "KING RICHARD II: Thou art banish'd.", "नमस्ते 👋"]:
+    toks = encode(s)
+    pieces = [vocab[t].decode("utf-8", errors="replace") for t in toks]
+    ok = decode(toks) == s
+    print(f"{len(s.encode('utf-8')):>3} bytes → {len(toks):>2} tokens | round trip {ok} | {pieces}")
+
+
+# text = "hello नमस्ते 👋"
+
+# print("code points:", [ord(c) for c in text])
+
+# tokens = list(text.encode("utf-8"))
+# print("bytes:      ", tokens)
+
+# print("characters:", len(text), "  bytes:", len(tokens))
+
+
+
+# test on the example from the table
+# ids = list("aaabdaaabac".encode("utf-8"))
+# print(ids)
+# stats = get_stats(ids)
+# print(stats)
+# print("most frequent pair:", max(stats, key=stats.get))
+
 
 
 # sample example to test the merge function
@@ -109,14 +124,3 @@ print(f"\nbytes: {len(tokens):,}   tokens after BPE: {len(ids):,}   "
 
 
 
-print("\n--- decode ---")
-print(decode(ids[:40]))                     # the first 40 tokens of Shakespeare
-print("round trip OK:", decode(ids) == text)
-print("single byte 224:", decode([224]))
-
-print("\n--- encode ---")
-for s in ["hello world", "First Citizen:", "KING RICHARD II: Thou art banish'd.", "नमस्ते 👋"]:
-    toks = encode(s)
-    pieces = [vocab[t].decode("utf-8", errors="replace") for t in toks]
-    ok = decode(toks) == s
-    print(f"{len(s.encode('utf-8')):>3} bytes → {len(toks):>2} tokens | round trip {ok} | {pieces}")
