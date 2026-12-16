@@ -6,3 +6,4 @@ input.txt
 .venv/
 .env
 .DS_Store
+leetcode/
