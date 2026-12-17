@@ -1,6 +1,6 @@
 # mini-gpt
 
-A character-level GPT built from scratch in PyTorch, following Andrej Karpathy's ["Let's build GPT: from scratch, in code, spelled out"](https://youtu.be/kCc8FmEb1nY). The code is my own restructured version, built one piece at a time so each addition can be run and measured. After the build, I extended it with temperature, top-k and top-p sampling, measured their effect on the generated text, and compared the model and sampler against GPT-2.
+A character-level GPT built from scratch in PyTorch, following Andrej Karpathy's ["Let's build GPT: from scratch, in code, spelled out"](https://youtu.be/kCc8FmEb1nY). The code is my own restructured version, built one piece at a time so each addition can be run and measured. After the build, I extended it with temperature, top-k and top-p sampling, measured their effect on the generated text, and compared the model and sampler against GPT-2. built a byte-level BPE tokenizer from scratch, and measured how the context window limits the model.
 
 Trained on Tiny Shakespeare. The final model has 10.8M parameters and reaches a validation loss of 1.48.
 
@@ -34,6 +34,7 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 curl -O https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt
+pip install transformers anthropic python-dotenv sentence-transformers scikit-learn matplotlib   # for day15/ and day16/  
 ```
 
 Run any stage from the project root:
@@ -96,9 +97,40 @@ Top-p works better than a fixed top-k on characters: mid-word only one or two ch
 
 The blocks are the same design. GPT-2 differs in three ways: a fused QKV projection, GELU instead of ReLU, and weight tying between the embedding and output head. Running this repo's sampling loop on GPT-2's weights gives output identical to Hugging Face's `generate()`. Hugging Face is about 3.4× faster at 100 tokens because it uses a KV cache.
 
+## BPE tokenizer
+
+`day16/byte_pair_encoding.py` is a byte-level BPE tokenizer written from scratch: it trains on Tiny Shakespeare, then encodes and decodes any text.
+
+Trained with 256 merges (vocabulary 512), it shrinks the text from 1,115,394 bytes to 568,210 tokens, **1.96× compression**, and decoding gives back the original exactly. The first merges are common English pairs (`'e '`, `'th'`, `'t '`); later ones are whole words from the plays (`'king'`, `'self'`).
+
+| Tokenizer | Tokens for "KING RICHARD II: Thou art banish'd." | Vocabulary |
+| --- | --- | --- |
+| Characters (this model) | 35 | 65 |
+| This BPE | 23 | 512 |
+| GPT-2 | 12 | 50,257 |
+
+Text it never saw, such as Hindi or emoji, falls back to raw bytes, so nothing is ever unknown; it just isn't compressed.
+
+## Context window
+
+`day16/context_window.py` tests the model's 256-token limit. At 257 tokens it fails: there is no row 256 in the position table (on the CPU this is an `IndexError`; on Apple's MPS the lookup went unchecked and the 256 × 256 attention mask caught it instead). That's why `generate()` crops its input to the last `block_size` tokens.
+
+Doubling the window doubles the KV cache but quadruples the attention scores:
+
+| Context | KV cache | Attention scores per layer |
+| --- | --- | --- |
+| 256 | 4.7 MB | 393K |
+| 512 | 9.4 MB | 1.6M |
+| 1,024 | 18.9 MB | 6.3M |
+| 2,048 | 37.7 MB | 25.2M |
+
 ## Also in this repo
 
-`day15/` holds follow-on exercises with open and hosted models: base vs instruct models and chat templates (Qwen2.5), and calls to the Claude API (usage and cost, stateless multi-turn chat).
+Follow-on exercises with open and hosted models:
+
+- `day15/`: base vs instruct models and chat templates (Qwen2.5); calls to the Claude API (usage and cost, stateless multi-turn chat); prompt-engineering experiments (few-shot classification, JSON extraction, reasoning, prompt injection).
+- `day16/semantic_search.py`: semantic search over 40 sentences with sentence embeddings (all-MiniLM-L6-v2). It finds answers that share no words with the question, but scores opposite sentences as nearly identical ("I love this phone" vs "I don't love this phone": 0.85).
+- `day16/needle.py`: finding one or two hidden facts in ~24K tokens of Shakespeare with the Claude API.
 
 ## License
 
