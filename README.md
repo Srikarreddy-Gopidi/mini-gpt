@@ -12,10 +12,10 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the model and data-flow diagram.
 
 | Section | Folder | Topic |
 | --- | --- | --- |
-| [Building the model](#building-the-model) | `stages/` | The GPT, one idea per stage |
+| [Building the model](#building-the-model) | `day1-14/` | The GPT, one idea per stage |
 | [Setup](#setup) | | Install, train, generate |
-| [Results](#results) | `stages/` | Loss and a sample |
-| [Sampling](#sampling-temperature-top-k-top-p) | `stages/` | Temperature, top-k, top-p |
+| [Results](#results) | `day1-14/` | Loss and a sample |
+| [Sampling](#sampling-temperature-top-k-top-p) | `day1-14/` | Temperature, top-k, top-p |
 | [Open models and LLM APIs](#open-models-and-llm-apis-day15) | `day15/` | GPT-2, chat templates, Claude API, prompt engineering |
 | [Tokens, context and embeddings](#tokens-context-and-embeddings-day16) | `day16/` | BPE tokenizer, context window, needle test, semantic search |
 | [Retrieval-augmented generation](#retrieval-augmented-generation-day17-and-day18) | `day17/`, `day18/` | Index this repo, then answer questions about it with citations |
@@ -27,16 +27,16 @@ Each stage adds one idea and can be run on its own.
 
 | Stage | File | What it adds | Val loss |
 | --- | --- | --- | --- |
-| 1 | `stages/01_data.py` | Text, character tokenizer, train/val split, batches | - |
-| 2 | `stages/02_bigram.py` | Bigram baseline (lookup table), with temperature sampling | about 2.5 |
-| 3 | `stages/03_averaging.py` | Averaging past tokens with a lower-triangular matrix | - |
-| 4 | `stages/04_self_attention.py` | One head of causal self-attention | 2.43 |
-| 5a | `stages/05a_multihead.py` | Multi-head attention | 2.28 |
-| 5b | `stages/05b_feedforward.py` | Feed-forward layer | 2.21 |
-| 5c | `stages/05c_residual.py` | Residual connections | 2.19 |
-| 5d | `stages/05d_layernorm.py` | Layer norm | 2.18 |
-| 6 | `stages/06_gpt.py` | Stacked Transformer blocks, dropout, training, generation with temperature / top-k / top-p | 1.82 (small), 1.48 (big) |
-| - | `stages/generate.py` | Generate from saved weights without retraining | - |
+| 1 | `day1-14/01_data.py` | Text, character tokenizer, train/val split, batches | - |
+| 2 | `day1-14/02_bigram.py` | Bigram baseline (lookup table), with temperature sampling | about 2.5 |
+| 3 | `day1-14/03_averaging.py` | Averaging past tokens with a lower-triangular matrix | - |
+| 4 | `day1-14/04_self_attention.py` | One head of causal self-attention | 2.43 |
+| 5a | `day1-14/05a_multihead.py` | Multi-head attention | 2.28 |
+| 5b | `day1-14/05b_feedforward.py` | Feed-forward layer | 2.21 |
+| 5c | `day1-14/05c_residual.py` | Residual connections | 2.19 |
+| 5d | `day1-14/05d_layernorm.py` | Layer norm | 2.18 |
+| 6 | `day1-14/06_gpt.py` | Stacked Transformer blocks, dropout, training, generation with temperature / top-k / top-p | 1.82 (small), 1.48 (big) |
+| - | `day1-14/generate.py` | Generate from saved weights without retraining | - |
 
 Stages 1 to 5 use a context of 8 characters. Stage 6 has two presets, set by `PRESET` at the top of the file:
 
@@ -65,15 +65,15 @@ Scripts that call the Claude API read `ANTHROPIC_API_KEY` from a `.env` file in 
 Run any stage from the project root:
 
 ```bash
-python stages/04_self_attention.py
-python stages/06_gpt.py
+python day1-14/04_self_attention.py
+python day1-14/06_gpt.py
 ```
 
 Stage 6 saves its weights to `gpt_<preset>.pt` (not tracked by git). To generate text from saved weights without retraining:
 
 ```bash
-python stages/generate.py --n 500                          # plain sampling
-python stages/generate.py --n 300 --temp 1.0 --top_p 0.9   # recommended
+python day1-14/generate.py --n 500                          # plain sampling
+python day1-14/generate.py --n 300 --temp 1.0 --top_p 0.9   # recommended
 ```
 
 Options: `--n` (characters), `--temp` (temperature), `--top_k`, `--top_p`.
@@ -204,7 +204,7 @@ day18, per question:  question → embed → score all chunks → top 5 → prom
 
 | File | What it does |
 | --- | --- |
-| `load.py` | Load 24 files from `stages/`, `day15/` and `day16/`; skip `.git`, venvs and empty files; clean whitespace |
+| `load.py` | Load 24 files from `day1-14/`, `day15/` and `day16/`; skip `.git`, venvs and empty files; clean whitespace |
 | `fixed_chunks.py` | Baseline: fixed-size chunks with overlap (cuts mid-word and mixes topics) |
 | `recursive_pack.py` | Split on blank line → line → sentence → word, then pack pieces back up to 500 characters |
 | `structure.py` | Split markdown by headings first, so no chunk crosses a heading; label code chunks with their file path |
@@ -255,7 +255,7 @@ python day18/check.py      # run the tests (10 API calls, about 2 cents)
 
 | Folder | Contents |
 | --- | --- |
-| `stages/` | The model, built in 9 steps, plus `generate.py` |
+| `day1-14/` | The model, built in 9 steps, plus `generate.py` |
 | `day15/` | Hugging Face models, Claude API, prompt engineering |
 | `day16/` | BPE tokenizer, context window, needle in a haystack, semantic search |
 | `day17/` | RAG indexing: load, chunk, embed, evaluate |

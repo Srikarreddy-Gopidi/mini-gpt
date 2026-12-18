@@ -10,7 +10,7 @@ from structure import chunk_doc, embed_text
 
 MODEL_NAME = "all-MiniLM-L6-v2"
 MAX_SIZE = 500
-FOLDERS = ["stages", "day15", "day16"]
+FOLDERS = ["day1-14", "day15", "day16"]
 OUT = Path("day17/index")
 
 

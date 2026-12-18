@@ -50,7 +50,7 @@ def recursive_chunks(text: str, max_size: int, separators=SEPARATORS) -> list[st
 
 
 if __name__ == "__main__":
-    docs = load_docs(["stages", "day15", "day16"])
+    docs = load_docs(["day1-14", "day15", "day16"])
     MAX = 500
     all_chunks = []
     for d in docs:

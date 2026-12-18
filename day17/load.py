@@ -53,7 +53,7 @@ if __name__ == "__main__":
     # print(fixed_chunks(clean(sample), 15, 3))
     
 
-    docs = load_docs(["stages", "day15", "day16"])
+    docs = load_docs(["day1-14", "day15", "day16"])
     print(len(docs), "docs")
     for d in docs:
         print(f"{len(d['text']):>7} chars  {d['source']}")

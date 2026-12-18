@@ -10,7 +10,7 @@ print("model limit:", LIMIT, "tokens")
 
 
 
-docs = load_docs(["stages", "day15", "day16"])
+docs = load_docs(["day1-14", "day15", "day16"])
 chunks = [r for d in docs for r in chunk_doc(d, 500)]
 
 counts = [len(tok(embed_text(c))["input_ids"]) for c in chunks]

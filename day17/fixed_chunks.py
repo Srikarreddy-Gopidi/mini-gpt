@@ -21,7 +21,7 @@ def fixed_chunks(text: str, size: int, overlap: int) -> list[str]:
     return chunks
 
 if __name__ == "__main__":
-    docs = load_docs(["stages", "day15", "day16"])
+    docs = load_docs(["day1-14", "day15", "day16"])
 
     SIZE, OVERLAP = 500, 50
     all_chunks = []

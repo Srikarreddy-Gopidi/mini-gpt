@@ -9,9 +9,9 @@ p.add_argument('--top_k', type=int, default=None)
 p.add_argument('--top_p', type=float, default=None)
 args = p.parse_args()
 
-# usage: python stages/generate.py [number_of_characters]
+# usage: python day1-14/generate.py [number_of_characters]
 # Loads the weights saved by 06_gpt.py (same PRESET) and prints new text, no retraining.
-spec = importlib.util.spec_from_file_location('gpt', 'stages/06_gpt.py')
+spec = importlib.util.spec_from_file_location('gpt', 'day1-14/06_gpt.py')
 gpt = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gpt)
 

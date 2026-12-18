@@ -1,6 +1,6 @@
 # Architecture
 
-The model is a decoder-only Transformer (GPT) over characters. The diagram below shows the training data flow, the model, the loss and the text-generation loop. Sizes shown in the preset box are for the `small` preset in `stages/06_gpt.py`.
+The model is a decoder-only Transformer (GPT) over characters. The diagram below shows the training data flow, the model, the loss and the text-generation loop. Sizes shown in the preset box are for the `small` preset in `day1-14/06_gpt.py`.
 
 ```mermaid
 flowchart TD

@@ -61,7 +61,7 @@ def embed_text(c: dict) -> str:
 
 if __name__ == "__main__":
 
-    docs = load_docs(["stages", "day15", "day16"])
+    docs = load_docs(["day1-14", "day15", "day16"])
     all_chunks = [r for d in docs for r in chunk_doc(d, 500)]
     print("Total chunks:", len(all_chunks))
 

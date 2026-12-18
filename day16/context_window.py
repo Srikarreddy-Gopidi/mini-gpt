@@ -8,14 +8,14 @@ Experiments:
     1. Hit the hard limit: feed the GPT exactly block_size tokens, then one more.
     2. KV cache vs attention cost as the window grows.
 
-Uses the GPT class from stages/06_gpt.py with random weights (shapes are all
+Uses the GPT class from day1-14/06_gpt.py with random weights (shapes are all
 that matter here), so no training runs and gpt_<preset>.pt isn't loaded.
 """
 
 import importlib.util
 import torch
 
-GPT_PATH = "stages/06_gpt.py"
+GPT_PATH = "day1-14/06_gpt.py"
 BYTES_PER_NUMBER = 4                      # float32
 WINDOW_SIZES = [256, 512, 1024, 2048]
 

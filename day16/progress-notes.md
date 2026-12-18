@@ -12,7 +12,7 @@ Tracker: https://claude.ai/artifact/CJc7hgF6yEaWSvp1Z5mqhf
 
 ### Done
 - Topic 1, how LLM generation works: autoregressive loop, training parallel (teacher forcing) vs generation sequential, EOS / max_tokens, base vs instruct models.
-- Topic 2, decoding strategies: temperature, top-k, top-p, implemented in `stages/06_gpt.py` `generate(idx, max_new_tokens, temperature=1.0, top_k=None, top_p=None)`. `stages/generate.py` uses argparse (`--n --temp --top_k --top_p`) and loads `gpt_big.pt`, so no retraining.
+- Topic 2, decoding strategies: temperature, top-k, top-p, implemented in `day1-14/06_gpt.py` `generate(idx, max_new_tokens, temperature=1.0, top_k=None, top_p=None)`. `day1-14/generate.py` uses argparse (`--n --temp --top_k --top_p`) and loads `gpt_big.pt`, so no retraining.
 - Topic 3, open models with Hugging Face (`day15/hf_basics.py`, `day15/chat_template.py`):
   - GPT-2 mapped layer by layer to my GPT; differences: fused QKV (`c_attn`), `Conv1D` = Linear, GELU, weight tying. 124,439,808 parameters checked by hand.
   - GPT-2 tokenizer behaviour: space belongs to the next token; capitals and numbers split oddly; Hindi 20 chars → 32 tokens.
