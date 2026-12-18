@@ -45,47 +45,17 @@ def load_docs(paths: list[str]) -> list[dict]:
     return docs
 
 
-def fixed_chunks(text: str, size: int, overlap: int) -> list[str]:
-    """Split text into fixed-size chunks with overlap."""
-    if size <= 0:
-        raise ValueError("size must be positive")
-    if overlap < 0 or overlap >= size:
-        raise ValueError("overlap must be >= 0 and smaller than size")
-    if not text:
-        return []
-
-    chunks = []
-    step = size - overlap
-    start = 0
-    while True:
-        chunks.append(text[start:start + size])
-        if start + size >= len(text):
-            break
-        start += step
-    return chunks
 
 
 if __name__ == "__main__":
     # quick test of clean()
     # sample = "hello   \n\n\n\n\nworld\t\n    indented line  "
     # print(fixed_chunks(clean(sample), 15, 3))
-    # print(fixed_chunks("abcdefghij", 4, 1))   # the last-chunk trap
-    # print(fixed_chunks("abc", 4, 1))          # text shorter than size
-    # print(fixed_chunks("", 4, 1))             # empty text
-    # print(fixed_chunks("abcdefghij", 4, 4))   # should raise ValueError, not hang
-    # print(fixed_chunks("abcdefghij", 4, -2))  # ['abcd', 'ghij']: 'e' and 'f' are lost
+    
 
-    for size, overlap in [(4, 4), (4, -2), (0, 0)]:
-        try:
-            fixed_chunks("abcdefghij", size, overlap)
-            print(size, overlap, "→ no error ❌")
-        except ValueError as e:
-            print(size, overlap, "→ ValueError ✅", e)
-    # expected: 'hello\n\nworld\n    indented line\n'
+    docs = load_docs(["stages", "day15", "day16"])
+    print(len(docs), "docs")
+    for d in docs:
+        print(f"{len(d['text']):>7} chars  {d['source']}")
 
-    # docs = load_docs(["stages", "day15", "day16"])
-    # print(len(docs), "docs")
-    # for d in docs:
-    #     print(f"{len(d['text']):>7} chars  {d['source']}")
-
-    # assert not any(d["source"].endswith(".env") for d in docs), ".env leaked!"
+    assert not any(d["source"].endswith(".env") for d in docs), ".env leaked!"
